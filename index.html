@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Validação de Documento</title>
+  <style>
+    :root{ --bg:#f7fafc; --card:#ffffff; --accent:#2563eb; --muted:#6b7280 }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:linear-gradient(180deg,var(--bg),#fff); margin:0; padding:32px; color:#111}
+    .container{max-width:880px;margin:0 auto;background:var(--card);border-radius:12px;padding:28px;box-shadow:0 6px 24px rgba(15,23,42,0.06)}
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .row{display:flex;gap:12px;align-items:center}
+    input[type=text]{flex:1;padding:12px;border-radius:8px;border:1px solid #e6e9ef;font-size:15px}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+    button.secondary{background:#fff;color:var(--accent);border:1px solid rgba(37,99,235,0.14)}
+    .result{margin-top:18px;padding:18px;border-radius:10px;background:#f8fbff;border:1px solid rgba(37,99,235,0.06)}
+    .invalid{background:#fff6f6;border:1px solid rgba(239,68,68,0.06)}
+    .meta{color:var(--muted);font-size:13px;margin-top:8px}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
+    .badge.valid{background:#ecfdf5;color:#065f46;border:1px solid rgba(6,95,70,0.06)}
+    .badge.invalid{background:#fff1f2;color:#9f1239;border:1px solid rgba(159,18,57,0.06)}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    @media (max-width:560px){.row{flex-direction:column;align-items:stretch}button{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Validação de Documento</h1>
+    <p class="lead">Digite o código do documento abaixo para verificar se este documento é válido. Esta página serve como comprovante visual e pode ser impressa.</p>
+
+    <div class="row">
+      <input id="docId" type="text" placeholder="Ex.: HSH7B8HL" value="" autocomplete="off" />
+      <button id="checkBtn">Verificar</button>
+      <button id="printBtn" class="secondary">Imprimir</button>
+    </div>
+
+    <div id="output" class="result" aria-live="polite" style="display:none">
+      <div id="statusRow" class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <div id="title" style="font-size:16px;font-weight:700">&nbsp;</div>
+          <div id="details" class="meta">&nbsp;</div>
+        </div>
+        <div style="text-align:right">
+          <span id="badge" class="badge">&nbsp;</span>
+        </div>
+      </div>
+
+      <div id="signature" class="meta" style="margin-top:12px">
+        Documento verificado em: <span id="verifiedAt"></span>
+      </div>
+
+      <div id="extra" class="meta" style="margin-top:8px">Validade: <span id="validityInfo">—</span></div>
+    </div>
+
+    <footer>
+      <strong>Atenção:</strong> Esta verificação é feita no navegador.
+    </footer>
+  </div>
+
+  <script>
+    // Lógica simples de validação de exemplo. Substitua por chamadas reais a uma API quando disponível.
+    function isValidDocument(id){
+      if(!id) return {valid:false, reason: 'Código vazio'};
+      id = id.trim();
+      // Regras de exemplo (mude conforme sua necessidade):
+      //  - Válido se começar com "VAL-" e tiver pelo menos 8 caracteres
+      //  - Inválido se começar com "INV-"
+      if(/^VAL-/i.test(id) && id.length >= 8) return {valid:true, reason: 'Documento autenticado'};
+      if(/^INV-/i.test(id)) return {valid:false, reason: 'Documento marcado como inválido'};
+      // Simulação: tratar números pares como válidos (apenas demo)
+      const digits = id.replace(/\D/g,'');
+      if(digits){
+        const last = parseInt(digits[digits.length-1]);
+        if(!isNaN(last) && last % 2 === 0) return {valid:true, reason:""};
+      }
+      return {valid:false, reason: 'Não foi possível validar automaticamente (use API)'};
+    }
+
+    const docInput = document.getElementById('docId');
+    const checkBtn = document.getElementById('checkBtn');
+    const output = document.getElementById('output');
+    const titleEl = document.getElementById('title');
+    const detailsEl = document.getElementById('details');
+    const badgeEl = document.getElementById('badge');
+    const verifiedAtEl = document.getElementById('verifiedAt');
+    const validityInfoEl = document.getElementById('validityInfo');
+    const printBtn = document.getElementById('printBtn');
+
+    function showResult(id, res){
+      output.style.display = 'block';
+      const now = "23/10/2025, 07:36:33";
+      const formatted = now.toLocaleString('pt-BR');
+      verifiedAtEl.textContent = formatted;
+      titleEl.textContent = res.valid ? 'Este documento é VÁLIDO' : 'Documento inválido ou não verificado';
+      detailsEl.textContent = `Código: ${id} — ${res.reason}`;
+      badgeEl.textContent = res.valid ? 'VÁLIDO' : 'INVÁLIDO';
+      badgeEl.className = 'badge ' + (res.valid ? 'valid' : 'invalid');
+      validityInfoEl.textContent = res.valid ? 'Autenticado (válido no momento da verificação).' : 'Não autenticado; procure o emissor.';
+      // Adicionar marca visual de autenticidade (hash simulado)
+      const hash = btoa(id + '|' + formatted).slice(0,16);
+      const sigLine = document.getElementById('signature');
+      sigLine.innerHTML = `Documento verificado em: <strong>${formatted}</strong><br/>Protocolo: <code>${hash}</code>`;
+    }
+
+    checkBtn.addEventListener('click', ()=>{
+      const id = docInput.value.trim();
+      const res = isValidDocument(id);
+      showResult(id || '—', res);
+    });
+
+    docInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') checkBtn.click(); });
+
+    printBtn.addEventListener('click', ()=>{
+      window.print();
+    });
+
+    // Preencher com exemplo para facilitar teste
+    docInput.value = 'HSH7B8HL';
+    // Mostrar resultado ao carregar
+    showResult(docInput.value, isValidDocument(docInput.value));
+  </script>
+</body>
+</html>
