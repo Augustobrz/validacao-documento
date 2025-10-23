@@ -31,7 +31,7 @@
     <p class="lead">Digite o código do documento abaixo para verificar se este documento é válido. Esta página serve como comprovante visual e pode ser impressa.</p>
 
     <div class="row">
-      <input id="docId" type="text" placeholder="Ex.: HSH7B8HL" value="" autocomplete="off" />
+      <input id="docId" type="text" placeholder="Ex.: JS9HDI8A" value="" autocomplete="off" />
       <button id="checkBtn">Verificar</button>
       <button id="printBtn" class="secondary">Imprimir</button>
     </div>
@@ -51,12 +51,13 @@
         Documento verificado em: <span id="verifiedAt"></span>
       </div>
 
-      <div id="extra" class="meta" style="margin-top:8px">Validade: <span id="validityInfo">—</span></div>
+      <div id="extra" class="meta" style="margin-top:8px">
+  Validade: <span id="validityInfo">—</span><br/>
+  Documento assinado por: Carlos André Mont'Alverne Silva<br/>
+  CPF: 006.***.***-40
+</div>
     </div>
 
-    <footer>
-      <strong>Atenção:</strong> Esta verificação é feita no navegador.
-    </footer>
   </div>
 
   <script>
