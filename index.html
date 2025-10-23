@@ -31,7 +31,7 @@
     <p class="lead">Digite o código do documento abaixo para verificar se este documento é válido. Esta página serve como comprovante visual e pode ser impressa.</p>
 
     <div class="row">
-      <input id="docId" type="text" placeholder="Ex.: JS9HDI8A" value="" autocomplete="off" />
+      <input id="docId" type="text" placeholder="Ex.: HSH7B8HL" value="" autocomplete="off" />
       <button id="checkBtn">Verificar</button>
       <button id="printBtn" class="secondary">Imprimir</button>
     </div>
@@ -52,80 +52,67 @@
       </div>
 
       <div id="extra" class="meta" style="margin-top:8px">
-  Validade: <span id="validityInfo">—</span><br/>
- 
-</div>
+        Validade: <span id="validityInfo">—</span><br/>
+      </div>
     </div>
-
   </div>
 
- <script>
-  function isValidDocument(id){
-    if(!id) return {valid:false, reason:'Código vazio'};
-    id = id.trim();
-    if(id.toUpperCase() === 'HSH7B8HL') return {valid:true, reason:'Código HSH7B8HL autenticado'};
-    if(/^VAL-/i.test(id) && id.length >= 8) return {valid:true, reason:'Documento autenticado'};
-    if(/^INV-/i.test(id)) return {valid:false, reason:'Documento marcado como inválido'};
-    const digits = id.replace(/\D/g,'');
-    if(digits){
-      const last = parseInt(digits[digits.length-1]);
-      if(!isNaN(last) && last % 2 === 0) return {valid:true, reason:'Checksum simples OK (demo)'};
+  <script>
+    // Aceita apenas o código HSH7B8HL
+    function isValidDocument(id){
+      if(!id) return {valid:false, reason:'Código vazio'};
+      id = id.trim().toUpperCase();
+      if(id === 'HSH7B8HL') return {valid:true, reason:'Código HSH7B8HL autenticado'};
+      return {valid:false, reason:'Código não encontrado ou inválido'};
     }
-    return {valid:false, reason:'Não foi possível validar automaticamente (use API)'};
-  }
 
-  const docInput = document.getElementById('docId');
-  const checkBtn = document.getElementById('checkBtn');
-  const output = document.getElementById('output');
-  const titleEl = document.getElementById('title');
-  const detailsEl = document.getElementById('details');
-  const badgeEl = document.getElementById('badge');
-  const verifiedAtEl = document.getElementById('verifiedAt');
-  const validityInfoEl = document.getElementById('validityInfo');
-  const printBtn = document.getElementById('printBtn');
+    const docInput = document.getElementById('docId');
+    const checkBtn = document.getElementById('checkBtn');
+    const output = document.getElementById('output');
+    const titleEl = document.getElementById('title');
+    const detailsEl = document.getElementById('details');
+    const badgeEl = document.getElementById('badge');
+    const verifiedAtEl = document.getElementById('verifiedAt');
+    const validityInfoEl = document.getElementById('validityInfo');
+    const printBtn = document.getElementById('printBtn');
 
-  function showResult(id, res){
-    output.style.display = 'block';
-    const now = "23/10/2025, 07:36:33";
-    const formatted = now.toLocaleString('pt-BR');
-    
-    // Se inválido, data também fica "Desconhecido"
-    const showDate = res.valid ? formatted : 'Desconhecido';
-    verifiedAtEl.textContent = showDate;
+    function showResult(id, res){
+      output.style.display = 'block';
+      const now = "23/10/2025, 07:36:33";
+      const showDate = res.valid ? now : 'Desconhecido';
+      verifiedAtEl.textContent = showDate;
 
-    titleEl.textContent = res.valid ? 'Este documento é VÁLIDO' : 'Documento inválido ou não verificado';
-    detailsEl.textContent = `Código: ${id} — ${res.reason}`;
-    badgeEl.textContent = res.valid ? 'VÁLIDO' : 'INVÁLIDO';
-    badgeEl.className = 'badge ' + (res.valid ? 'valid' : 'invalid');
-    validityInfoEl.textContent = res.valid ? 'Autenticado (válido no momento da verificação).' : 'Não autenticado; procure o emissor.';
+      titleEl.textContent = res.valid ? 'Este documento é VÁLIDO' : 'Documento inválido ou não verificado';
+      detailsEl.textContent = `Código: ${id} — ${res.reason}`;
+      badgeEl.textContent = res.valid ? 'VÁLIDO' : 'INVÁLIDO';
+      badgeEl.className = 'badge ' + (res.valid ? 'valid' : 'invalid');
+      validityInfoEl.textContent = res.valid ? 'Autenticado (válido no momento da verificação).' : 'Não autenticado; procure o emissor.';
 
-    const hash = res.valid ? btoa(id + '|' + formatted).slice(0,16) : 'Desconhecido';
-    const nome = res.valid ? "Carlos André Mont'Alverne Silva" : "Desconhecido";
-    const cpf = res.valid ? "006.***.***-40" : "Desconhecido";
+      const hash = res.valid ? btoa(id + '|' + now).slice(0,16) : 'Desconhecido';
+      const nome = res.valid ? "Carlos André Mont'Alverne Silva" : "Desconhecido";
+      const cpf = res.valid ? "006.***.***-40" : "Desconhecido";
 
-    const sigLine = document.getElementById('signature');
-    sigLine.innerHTML = `
-      Documento enviado em: <strong>${showDate}</strong><br/>
-      Protocolo: <code>${hash}</code><br/>
-      Documento assinado por: ${nome}<br/>
-      CPF: ${cpf}
-    `;
-  }
+      const sigLine = document.getElementById('signature');
+      sigLine.innerHTML = `
+        Documento verificado em: <strong>${showDate}</strong><br/>
+        Protocolo: <code>${hash}</code><br/>
+        Documento assinado por: ${nome}<br/>
+        CPF: ${cpf}
+      `;
+    }
 
-  checkBtn.addEventListener('click', ()=>{
-    const id = docInput.value.trim();
-    const res = isValidDocument(id);
-    showResult(id || '—', res);
-  });
+    checkBtn.addEventListener('click', ()=>{
+      const id = docInput.value.trim();
+      const res = isValidDocument(id);
+      showResult(id || '—', res);
+    });
 
-  docInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') checkBtn.click(); });
+    docInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') checkBtn.click(); });
+    printBtn.addEventListener('click', ()=>{ window.print(); });
 
-  printBtn.addEventListener('click', ()=>{ window.print(); });
-
-  // Preencher com exemplo
-  docInput.value = 'HSH7B8HL';
-  showResult(docInput.value, isValidDocument(docInput.value));
-</script>
-
+    // Preenche automaticamente com o código
+    docInput.value = 'HSH7B8HL';
+    showResult(docInput.value, isValidDocument(docInput.value));
+  </script>
 </body>
 </html>
