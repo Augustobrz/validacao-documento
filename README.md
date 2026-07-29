@@ -1,1 +1,2 @@
 # validacao-documento
+usado como um site para validar documentos ainda é um prototipo mais a ideia pode se expandir para outras areas como verificar atestados cpf entre outros basta conectar com um banco de dados para validar as entradas ainda pode evoluir
