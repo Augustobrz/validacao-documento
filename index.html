@@ -1,34 +1,18 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Validação de Documento</title>
-  <style>
-    :root{ --bg:#f7fafc; --card:#ffffff; --accent:#2563eb; --muted:#6b7280 }
-    *{box-sizing:border-box}
-    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:linear-gradient(180deg,var(--bg),#fff); margin:0; padding:32px; color:#111}
-    .container{max-width:880px;margin:0 auto;background:var(--card);border-radius:12px;padding:28px;box-shadow:0 6px 24px rgba(15,23,42,0.06)}
-    h1{margin:0 0 6px;font-size:20px}
-    p.lead{margin:0 0 18px;color:var(--muted)}
-    .row{display:flex;gap:12px;align-items:center}
-    input[type=text]{flex:1;padding:12px;border-radius:8px;border:1px solid #e6e9ef;font-size:15px}
-    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
-    button.secondary{background:#fff;color:var(--accent);border:1px solid rgba(37,99,235,0.14)}
-    .result{margin-top:18px;padding:18px;border-radius:10px;background:#f8fbff;border:1px solid rgba(37,99,235,0.06)}
-    .invalid{background:#fff6f6;border:1px solid rgba(239,68,68,0.06)}
-    .meta{color:var(--muted);font-size:13px;margin-top:8px}
-    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
-    .badge.valid{background:#ecfdf5;color:#065f46;border:1px solid rgba(6,95,70,0.06)}
-    .badge.invalid{background:#fff1f2;color:#9f1239;border:1px solid rgba(159,18,57,0.06)}
-    footer{margin-top:18px;color:var(--muted);font-size:13px}
-    @media (max-width:560px){.row{flex-direction:column;align-items:stretch}button{width:100%}}
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <div class="container">
     <h1>Validação de Documento</h1>
-    <p class="lead">Digite o código do documento abaixo para verificar se este documento é válido. Esta página serve como comprovante visual e pode ser impressa.</p>
+    <p class="lead">Digite o código do documento abaixo para verificar se este documento é válido. Esta página serve
+      como comprovante visual e pode ser impressa.</p>
 
     <div class="row">
       <input id="docId" type="text" placeholder="Ex.: J8SD3FGJ" value="" autocomplete="off" />
@@ -52,18 +36,18 @@
       </div>
 
       <div id="extra" class="meta" style="margin-top:8px">
-        Validade: <span id="validityInfo">—</span><br/>
+        Validade: <span id="validityInfo">—</span><br />
       </div>
     </div>
   </div>
 
   <script>
-    // Aceita apenas o código HSH7B8HL
-    function isValidDocument(id){
-      if(!id) return {valid:false, reason:'Código vazio'};
+    // Aceita apenas o código TESTE
+    function isValidDocument(id) {
+      if (!id) return { valid: false, reason: 'Código vazio' };
       id = id.trim().toUpperCase();
-      if(id === 'HSH7B8HL') return {valid:true, reason:'Código HSH7B8HL autenticado'};
-      return {valid:false, reason:'Código não encontrado ou inválido'};
+      if (id === 'TESTE') return { valid: true, reason: 'Código TESTE autenticado' };
+      return { valid: false, reason: 'Código não encontrado ou inválido' };
     }
 
     const docInput = document.getElementById('docId');
@@ -76,7 +60,7 @@
     const validityInfoEl = document.getElementById('validityInfo');
     const printBtn = document.getElementById('printBtn');
 
-    function showResult(id, res){
+    function showResult(id, res) {
       output.style.display = 'block';
       const now = "23/10/2025, 07:36:33";
       const showDate = res.valid ? now : 'Desconhecido';
@@ -88,9 +72,9 @@
       badgeEl.className = 'badge ' + (res.valid ? 'valid' : 'invalid');
       validityInfoEl.textContent = res.valid ? 'Autenticado (válido no momento da verificação).' : 'Não autenticado; procure o emissor.';
 
-      const hash = res.valid ? btoa(id + '|' + now).slice(0,16) : 'Desconhecido';
-      const nome = res.valid ? "Carlos André Mont'Alverne Silva" : "Desconhecido";
-      const cpf = res.valid ? "006.***.***-40" : "Desconhecido";
+      const hash = res.valid ? btoa(id + '|' + now).slice(0, 16) : 'Desconhecido';
+      const nome = res.valid ? "PESSOA TESTE" : "Desconhecido";
+      const cpf = res.valid ? "000.***.***-00" : "Desconhecido";
 
       const sigLine = document.getElementById('signature');
       sigLine.innerHTML = `
@@ -101,18 +85,19 @@
       `;
     }
 
-    checkBtn.addEventListener('click', ()=>{
+    checkBtn.addEventListener('click', () => {
       const id = docInput.value.trim();
       const res = isValidDocument(id);
       showResult(id || '—', res);
     });
 
-    docInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') checkBtn.click(); });
-    printBtn.addEventListener('click', ()=>{ window.print(); });
+    docInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkBtn.click(); });
+    printBtn.addEventListener('click', () => { window.print(); });
 
     // Preenche automaticamente com o código
-    docInput.value = 'HSH7B8HL';
+    docInput.value = 'TESTE';
     showResult(docInput.value, isValidDocument(docInput.value));
   </script>
 </body>
+
 </html>
